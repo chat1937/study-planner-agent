@@ -1,0 +1,27 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<title>Study-Planner Agent — Sentry Tracing Demo</title>
+<style>body{font-family:system-ui;max-width:760px;margin:40px auto;padding:0 16px;line-height:1.55}code{background:#eee;padding:1px 5px;border-radius:4px}pre{background:#111;color:#eee;padding:14px;border-radius:8px;overflow:auto}input{width:70px}</style></head>
+<body><h1>Study-Planner Agent, traced with Sentry</h1>
+<p>Real offline run of <b>SmolLM2-135M-Instruct</b> (HuggingFaceTB, Apache-2.0,
+quantized ONNX, ONNX Runtime) with Sentry GenAI spans
+(<code>gen_ai.invoke_agent</code>, <code>gen_ai.chat</code>,
+<code>gen_ai.execute_tool</code>). Token usage measured with the model's own
+tokenizer: <b>43 input / 64 output tokens</b>.</p>
+<h2>Model reply (actual run)</h2>
+<pre>I'm glad you're taking the time to review your notes and study for the
+exam. Given your 280-page study schedule, I recommend covering the
+following topics: First, review the key concepts and terms from the exam
+syllabus...</pre>
+<h2>Tool calls in the trace</h2>
+<pre>schedule(hours_per_day=2, days=14)        -> 28h total, 14 sessions
+estimate_pages(pages=280, min_per_page=0) -> ERROR (deliberate caller-side
+                                             fault injection, not a model error)
+estimate_pages(pages=280, min_per_page=3) -> 14.0h reading, 14.0h spare</pre>
+<h2>Try the tools</h2>
+<p>Hours/day <input id="h" type="number" value="2"> Days <input id="d" type="number" value="14">
+Pages <input id="p" type="number" value="280"> Min/page <input id="m" type="number" value="3">
+<button onclick="calc()">Calculate</button></p><p id="out"></p>
+<script>function calc(){var h=+document.getElementById('h').value,d=+document.getElementById('d').value,p=+document.getElementById('p').value,m=+document.getElementById('m').value;var t=h*d,r=(p*m/60).toFixed(1);document.getElementById('out').textContent=t+'h available; reading needs '+r+'h; spare '+(t-r).toFixed(1)+'h.'}calc()</script>
+<p>Code: <a href="https://github.com/chat1937/study-planner-agent">github.com/chat1937/study-planner-agent</a>
+(run <code>agent_real.py</code> with <code>SENTRY_DSN</code> set to send traces to your own Sentry project).
+AI assistance was used to write this code.</p></body></html>
